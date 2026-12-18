@@ -56,11 +56,11 @@ export function scaleRecipe(recipe: Recipe, capacityMl: number) {
         const gentle = ing.dashes * (1 + (factor - 1) / 2);
         return { ...ing, scaledDashes: Math.max(1, Math.round(gentle)) };
       }
+      // Fixed items, rinses and toppers don't change with glass size.
       case "fixed":
       case "rinse":
-        return { ...ing, note: "unchanged" };
       case "topper":
-        return { ...ing, note: "top to fill" };
+        return { ...ing };
     }
   });
 
@@ -71,9 +71,10 @@ export const mlToOz = (ml: number) => Math.round((ml / 29.5735) * 100) / 100;
 
 /** Preset glassware (brim capacities). Users can add their own later. */
 export const GLASS_PRESETS = [
-  { label: "4.5 oz Nick & Nora", ml: 133 },
-  { label: "5 oz coupe", ml: 148 },
-  { label: "6 oz coupe", ml: 177 },
-  { label: "7 oz coupe / martini", ml: 207 },
-  { label: "8 oz coupe / martini", ml: 237 },
-];
+  { key: "nn", label: "Nick & Nora", ml: 133, glass: "nick-and-nora" },
+  { key: "c5", label: "5 oz coupe", ml: 148, glass: "coupe" },
+  { key: "c6", label: "6 oz coupe", ml: 177, glass: "coupe" },
+  { key: "c8", label: "8 oz coupe", ml: 237, glass: "coupe" },
+] as const;
+
+export type GlassPresetKey = (typeof GLASS_PRESETS)[number]["key"];

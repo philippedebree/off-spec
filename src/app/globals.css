@@ -1,25 +1,337 @@
 @import "tailwindcss";
 
+/* Off-Spec design system — editorial split-panel style:
+   warm off-white panels on a grey frame, tight grotesk display type,
+   small mono uppercase labels, hairline rows, one orange accent.
+   [data-theme="dark"] is the "Invert color" mode. */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --frame: #e6e1df;
+  --panel: #fff9f7;
+  --panel-2: #f6eeea;
+  --ink: #1a0902;
+  --ink-70: rgb(26 9 2 / 0.72);
+  --ink-60: rgb(26 9 2 / 0.6);
+  --ink-40: rgb(26 9 2 / 0.4);
+  --line: rgb(26 9 2 / 0.12);
+  --line-strong: rgb(26 9 2 / 0.85);
+  --accent: #ff5610;
+  --accent-ink: #fff9f7;
+  --accent-wash: rgb(255 86 16 / 0.1);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --frame: #000000;
+  --panel: #0d0c0c;
+  --panel-2: #171514;
+  --ink: #fef3ee;
+  --ink-70: rgb(254 243 238 / 0.72);
+  --ink-60: rgb(254 243 238 / 0.6);
+  --ink-40: rgb(254 243 238 / 0.4);
+  --line: rgb(254 243 238 / 0.14);
+  --line-strong: rgb(254 243 238 / 0.85);
+  --accent: #ff5610;
+  --accent-ink: #0d0c0c;
+  --accent-wash: rgb(255 86 16 / 0.16);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-frame: var(--frame);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-ink: var(--ink);
+  --color-ink-70: var(--ink-70);
+  --color-ink-60: var(--ink-60);
+  --color-ink-40: var(--ink-40);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+  --font-sans: "Inter Tight", "Helvetica Neue", Helvetica, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background: var(--frame);
+  }
+  body {
+    background: var(--frame);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer components {
+  .panel {
+    background: var(--panel);
+    border-radius: 8px;
+  }
+
+  /* Big tight grotesk headline */
+  .display {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  /* Small mono uppercase label ("INFO", "INGREDIENTS") */
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--ink-60);
+  }
+
+  /* Label column + content column, separated by a hairline */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: minmax(120px, 0.38fr) minmax(0, 1fr);
+    }
+  }
+
+  /* Mono toggle buttons (units, glass, highlight, sort) */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-70);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .toggle:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .toggle[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--panel);
+  }
+  .toggle:disabled {
+    border-style: dashed;
+    color: var(--ink-40);
+    cursor: default;
+  }
+  .toggle:disabled:hover {
+    border-color: var(--line);
+  }
+  @media (pointer: coarse) {
+    .toggle {
+      min-height: 40px;
+    }
+  }
+
+  /* Orange solid button / link */
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff9f7;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 2px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    color: var(--ink-70);
+    white-space: nowrap;
+  }
+  .chip-accent {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* An amount that stands out from the other specs */
+  .hl {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Underlined search field */
+  .field {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-bottom: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 17px;
+    outline: none;
+  }
+  .field::placeholder {
+    color: var(--ink-40);
+  }
+  .field:focus-visible {
+    border-bottom-color: var(--accent);
+    outline: none;
+  }
+
+  /* Hover text roll: the label slides up and an identical copy slides in */
+  .roll {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .roll > span {
+    display: inline-block;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .roll > span::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+  a:hover .roll > span,
+  button:hover .roll > span,
+  .roll:hover > span {
+    transform: translateY(-100%);
+  }
+
+  /* List row that nudges on hover */
+  .list-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    transition: color 0.2s;
+  }
+  .list-link .name {
+    transition: transform 0.3s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .list-link:hover,
+  .list-link[data-active="true"] {
+    color: var(--accent);
+  }
+  .list-link:hover .name,
+  .list-link[data-active="true"] .name {
+    transform: translateX(8px);
+  }
+}
+
+/* Kinetic headline on the home stage: letters fade in one after another, hold, fade out */
+@keyframes letterIn {
+  0%,
+  4% {
+    opacity: 0;
+    transform: translateY(0.25em);
+  }
+  12%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  88%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+.kinetic span {
+  display: inline-block;
+  opacity: 0;
+  animation: letterIn 7s cubic-bezier(0.2, 0.7, 0.2, 1) infinite;
+  white-space: pre;
+}
+
+/* Discover bar top: bottles drop in, lift out */
+@keyframes btIn {
+  0% { transform: translateY(-70px) rotate(-10deg); opacity: 0; }
+  60% { transform: translateY(4px) rotate(3deg); opacity: 1; }
+  80% { transform: translateY(-3px) rotate(-1deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+@keyframes btOut {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-40px) scale(0.8); opacity: 0; }
+}
+.bt-in {
+  animation: btIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: 50% 100%;
+}
+.bt-out {
+  animation: btOut 0.3s ease forwards;
+}
+
+/* Stage glass fades between drinks */
+@keyframes stageIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.stage-in {
+  animation: stageIn 0.35s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  .kinetic span {
+    animation: none;
+    opacity: 1;
+  }
+  .bt-in,
+  .bt-out,
+  .stage-in {
+    animation-duration: 0.01s;
+  }
 }
